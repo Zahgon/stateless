@@ -16,14 +16,11 @@ type fireModeImmediate struct {
 	sm  *StateMachine
 }
 
-func (f *fireModeImmediate) Firing() bool {
-	return f.ops.Load() > 0
-}
+func (f *fireModeImmediate) Firing() bool { _ = "STUB: not implemented"; return false }
 
 func (f *fireModeImmediate) Fire(ctx context.Context, trigger Trigger, args ...any) error {
-	f.ops.Add(1)
-	defer f.ops.Add(^uint64(0))
-	return f.sm.internalFireOne(ctx, trigger, args...)
+	_ = "STUB: not implemented"
+	return nil
 }
 
 type queuedTrigger struct {
@@ -40,49 +37,21 @@ type fireModeQueued struct {
 	mu       sync.Mutex // guards triggers
 }
 
-func (f *fireModeQueued) Firing() bool {
-	return f.firing.Load()
-}
+func (f *fireModeQueued) Firing() bool { _ = "STUB: not implemented"; return false }
 
 func (f *fireModeQueued) Fire(ctx context.Context, trigger Trigger, args ...any) error {
-	f.enqueue(ctx, trigger, args...)
-	for {
-		et, ok := f.fetch()
-		if !ok {
-			break
-		}
-		err := f.execute(et)
-		if err != nil {
-			return err
-		}
-	}
+	_ = "STUB: not implemented"
 	return nil
 }
 
 func (f *fireModeQueued) enqueue(ctx context.Context, trigger Trigger, args ...any) {
-	f.mu.Lock()
-	defer f.mu.Unlock()
-
-	f.triggers = append(f.triggers, queuedTrigger{Context: ctx, Trigger: trigger, Args: args})
+	_ = "STUB: not implemented"
+	return
 }
 
 func (f *fireModeQueued) fetch() (et queuedTrigger, ok bool) {
-	f.mu.Lock()
-	defer f.mu.Unlock()
-
-	if len(f.triggers) == 0 {
-		return queuedTrigger{}, false
-	}
-
-	if !f.firing.CompareAndSwap(false, true) {
-		return queuedTrigger{}, false
-	}
-
-	et, f.triggers = f.triggers[0], f.triggers[1:]
-	return et, true
+	_ = "STUB: not implemented"
+	return *new(queuedTrigger), false
 }
 
-func (f *fireModeQueued) execute(et queuedTrigger) error {
-	defer f.firing.Swap(false)
-	return f.sm.internalFireOne(et.Context, et.Trigger, et.Args...)
-}
+func (f *fireModeQueued) execute(et queuedTrigger) error { _ = "STUB: not implemented"; return nil }

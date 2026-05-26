@@ -2,10 +2,7 @@ package stateless
 
 import (
 	"context"
-	"fmt"
 	"reflect"
-	"runtime"
-	"strings"
 )
 
 type invocationInfo struct {
@@ -13,23 +10,11 @@ type invocationInfo struct {
 }
 
 func newinvocationInfo(method any) invocationInfo {
-	funcName := runtime.FuncForPC(reflect.ValueOf(method).Pointer()).Name()
-	nameParts := strings.Split(funcName, ".")
-	var name string
-	if len(nameParts) != 0 {
-		name = nameParts[len(nameParts)-1]
-	}
-	return invocationInfo{
-		Method: name,
-	}
+	_ = "STUB: not implemented"
+	return *new(invocationInfo)
 }
 
-func (inv invocationInfo) String() string {
-	if inv.Method != "" {
-		return inv.Method
-	}
-	return "<nil>"
-}
+func (inv invocationInfo) String() string { _ = "STUB: not implemented"; return "" }
 
 type guardCondition struct {
 	Guard       GuardFunc
@@ -41,37 +26,19 @@ type transitionGuard struct {
 }
 
 func newtransitionGuard(guards ...GuardFunc) transitionGuard {
-	tg := transitionGuard{Guards: make([]guardCondition, len(guards))}
-	for i, guard := range guards {
-		tg.Guards[i] = guardCondition{
-			Guard:       guard,
-			Description: newinvocationInfo(guard),
-		}
-	}
-	return tg
+	_ = "STUB: not implemented"
+	return *new(transitionGuard)
 }
 
 // GuardConditionsMet is true if all of the guard functions return true.
 func (t transitionGuard) GuardConditionMet(ctx context.Context, args ...any) bool {
-	for _, guard := range t.Guards {
-		if !guard.Guard(ctx, args...) {
-			return false
-		}
-	}
-	return true
+	_ = "STUB: not implemented"
+	return false
 }
 
 func (t transitionGuard) UnmetGuardConditions(ctx context.Context, buf []string, args ...any) []string {
-	if cap(buf) < len(t.Guards) {
-		buf = make([]string, 0, len(t.Guards))
-	}
-	buf = buf[:0]
-	for _, guard := range t.Guards {
-		if !guard.Guard(ctx, args...) {
-			buf = append(buf, guard.Description.String())
-		}
-	}
-	return buf
+	_ = "STUB: not implemented"
+	return nil
 }
 
 type triggerBehaviour interface {
@@ -86,15 +53,18 @@ type baseTriggerBehaviour struct {
 }
 
 func (t *baseTriggerBehaviour) GetTrigger() Trigger {
-	return t.Trigger
+	_ = "STUB: not implemented"
+	return *new(Trigger)
 }
 
 func (t *baseTriggerBehaviour) GuardConditionMet(ctx context.Context, args ...any) bool {
-	return t.Guard.GuardConditionMet(ctx, args...)
+	_ = "STUB: not implemented"
+	return false
 }
 
 func (t *baseTriggerBehaviour) UnmetGuardConditions(ctx context.Context, buf []string, args ...any) []string {
-	return t.Guard.UnmetGuardConditions(ctx, buf, args...)
+	_ = "STUB: not implemented"
+	return nil
 }
 
 type ignoredTriggerBehaviour struct {
@@ -122,8 +92,8 @@ type internalTriggerBehaviour struct {
 }
 
 func (t *internalTriggerBehaviour) Execute(ctx context.Context, transition Transition, args ...any) error {
-	ctx = withTransition(ctx, transition)
-	return t.Action(ctx, args...)
+	_ = "STUB: not implemented"
+	return nil
 }
 
 type triggerBehaviourResult struct {
@@ -137,15 +107,4 @@ type triggerWithParameters struct {
 	ArgumentTypes []reflect.Type
 }
 
-func (t triggerWithParameters) validateParameters(args ...any) {
-	if len(args) != len(t.ArgumentTypes) {
-		panic(fmt.Sprintf("stateless: An unexpected amount of parameters have been supplied. Expecting '%d' but got '%d'.", len(t.ArgumentTypes), len(args)))
-	}
-	for i := range t.ArgumentTypes {
-		tp := reflect.TypeOf(args[i])
-		want := t.ArgumentTypes[i]
-		if !tp.ConvertibleTo(want) {
-			panic(fmt.Sprintf("stateless: The argument in position '%d' is of type '%v' but must be convertible to '%v'.", i, tp, want))
-		}
-	}
-}
+func (t triggerWithParameters) validateParameters(args ...any) { _ = "STUB: not implemented"; return }
